@@ -32,12 +32,22 @@ function initTerminal() {
   // Handle resize
   window.addEventListener('resize', () => fitAddon.fit());
 
-  // Handle input
+  // Handle input from terminal to socket
   term.onData((data) => {
     if (isConnected && socket) {
       socket.send(data);
     }
   });
+
+  // Handle messages from socket (SSH output) back to terminal
+  if (socket) {
+    socket.onmessage = function(event) {
+      const data = event.data;
+      if (data) {
+        term.writeln(data);
+      }
+    };
+  }
 
   term.writeln('Benvenuto nel terminale PWA');
   term.writeln('Connessione SSH in corso...');
