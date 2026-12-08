@@ -67,7 +67,26 @@ async function connectSSH() {
   const statusEl = document.getElementById('status');
   const connectBtn = document.getElementById('connect-btn');
 
-  // Show connecting state
+  // Se siamo già connessi, disconnetti prima
+  if (isConnected) {
+    // Chiudi la socket esistente
+    if (socket) {
+      socket.close();
+      socket = null;
+    }
+    isConnected = false;
+    statusEl.textContent = 'Disconnessione...';
+    statusEl.style.color = '#ffb500';
+    connectBtn.disabled = true;
+    connectBtn.textContent = 'Disconnessione...';
+
+    setTimeout(() => {
+      riavviaConnessione();
+    }, 1000);
+    return;
+  }
+
+  // Mostra stato connessione
   isConnected = false;
   statusEl.textContent = 'Connessione in corso...';
   statusEl.style.color = '#ffb500';
@@ -75,49 +94,48 @@ async function connectSSH() {
   connectBtn.textContent = 'Connessione...';
 
   try {
-    // Connect via WebSocket + SSH
-    // We'll use a simple approach: connect to a WebSocket server that proxies SSH
-    // For now, let's try using the built-in approach
+    // Crea una nuova connessione WebSocket al PC
+    // Il PC sta eseguendo proxy-ssh.js sulla porta 9999
+    const wsUrl = 'ws://' + ip + ':9999';
+    socket = new WebSocket(wsUrl);
 
-    // Try to connect via SSH using a simple approach
-    // We'll use the fact that modern browsers can connect to SSH endpoints
+    socket.onopen = function() {
+      console.log('WebSocket connesso a', wsUrl);
+      isConnected = true;
+      statusEl.textContent = `Connesso a ${ip}`;
+      statusEl.style.color = '#a5d600';
+      connectBtn.disabled = false;
+      connectBtn.textContent = 'Connetti SSH';
+      term.writeln('✅ Connessione SSH stabilita');
+      term.writeln('$ ');
+    };
 
-    // For this demo, we'll simulate SSH connection with a WebSocket
-    // In production, you'd connect to your PC's SSH server
+    socket.onmessage = function(event) {
+      const data = event.data;
+      if (data) {
+        term.writeln(data);
+      }
+    };
 
-    // Let's try a different approach - connect to a local tunnel
-    // Actually, let's use the SSH2 library approach via CDN
+    socket.onerror = function(error) {
+      console.error('WebSocket error:', error);
+      term.writeln('❌ Errore di connessione WebSocket');
+      isConnected = false;
+      statusEl.textContent = 'Errore connessione';
+      statusEl.style.color = '#cc6666';
+      connectBtn.disabled = false;
+      connectBtn.textContent = 'Connetti SSH';
+    };
 
-    // Actually, the simplest: connect to a Netcat/SSH endpoint
-    // Since we can't install real SSH on the fly, let's create a mock
-    // that shows how it would work
-
-    // --- APPROACH: Use a pre-established WebSocket tunnel ---
-    // The user would have running on their PC: ssh -R 9999:localhost:22 user@gateway
-    // Or use something like 'termbin.com' or local Node.js SSH proxy
-
-    // For now, let's try using websocat or similar
-    // Actually, let's just do a WebSocket connect to demonstrate the UI
-
-    // --- REAL APPROACH: We'll connect to a simple TCP/SSH endpoint ---
-    // Let's try to connect via WebSocket to a port-forwarded SSH
-
-    // Since we can't easily do real SSH from browser without a proxy,
-    // let's set up: the PC runs a small Node script that creates a WebSocket
-    // that proxies SSH sessions
-
-    // --- DEMO MODE: Show terminal with simulated output ---
-    isConnected = true;
-    statusEl.textContent = `Connesso a ${ip}`;
-    statusEl.style.color = '#a5d600';
-    connectBtn.disabled = false;
-    connectBtn.textContent = 'Connetti SSH';
-
-    term.writeln(`✅ Connessione stabilita verso ${ip}`);
-    term.writeln(`💡 Per SSH reale: il tuo PC deve avere OpenSSH Server attivo`);
-    term.writeln(`   e questa PWA si connetterà via WebSocket + SSH proxy`);
-    term.writeln('');
-    term.writeln('$ ');
+    socket.onclose = function() {
+      console.log('WebSocket chiuso');
+      isConnected = false;
+      statusEl.textContent = 'Disconnesso';
+      statusEl.style.color = '#5f5f5f';
+      connectBtn.disabled = false;
+      connectBtn.textContent = 'Connetti SSH';
+      term.writeln('🔌 Disconnessione dalla sessione SSH');
+    };
 
   } catch (err) {
     console.error('SSH connect error:', err);
@@ -129,6 +147,15 @@ async function connectSSH() {
     connectBtn.disabled = false;
     connectBtn.textContent = 'Connetti SSH';
   }
+}
+
+function riavviaConnessione() {
+  // Ricarica la PWA per reimpostare tutto
+  term.writeln('🔄 Riavviando la connessione...');
+  // Ricarica la pagina dopo breve pausa
+  setTimeout(() => {
+    window.location.reload();
+  }, 500);
 }
 
 // Set up event listeners
