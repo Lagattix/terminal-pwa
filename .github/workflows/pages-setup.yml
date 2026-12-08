@@ -1,0 +1,34 @@
+name: Configure GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  setup-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Enable GitHub Pages
+        run: |
+          echo "Setting up GitHub Pages..."
+          # This will create the Pages configuration
+          # GitHub Pages needs to be enabled via the API or manually
+          # We'll add a CNAME file if needed and ensure the structure is correct
+
+      - name: Ensure Pages directory exists
+        run: |
+          mkdir -p gh-pages
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./gh-pages
+          keep_files: .
+          silent: true
