@@ -1,0 +1,22 @@
+{
+  "name": "terminal-pwa",
+  "short_name": "Terminal PWA",
+  "description": "PWA per accedere al terminale del tuo Windows PC",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#1e1e1e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "https://cdn.jsdelivr.net/npm/@sindresorhus/terminal-icons/icons/terminal-192x192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://cdn.jsdelivr.net/npm/@sindresorhus/terminal-icons/icons/terminal-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
